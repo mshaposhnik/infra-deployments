@@ -27,8 +27,10 @@ install_cockpit_selinux() {
             2>/dev/null > /dev/kmsg || true
     fi
 }
-install_cockpit_selinux
 
+# Storage first, then packages, keys last. mkfs /home drops AMI ec2-user
+# keys until the copy at the end, so MPC cannot finish provision while
+# dnf is still running or /var/lib/containers is not yet bind-mounted.
 
 # Format and mount NVMe disk
 mkfs -t xfs /dev/nvme1n1
@@ -43,6 +45,8 @@ mount --bind /home/var-tmp /var/tmp
 chmod 1777 /home/var-tmp /var/tmp
 chown root:root /home/var-tmp /var/tmp
 restorecon -r /var/lib/containers /var/tmp
+
+install_cockpit_selinux
 
 # Configure ec2-user SSH access
 chown -R ec2-user /home/ec2-user
