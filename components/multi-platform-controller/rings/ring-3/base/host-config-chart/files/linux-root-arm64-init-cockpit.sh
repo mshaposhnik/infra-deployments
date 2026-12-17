@@ -28,9 +28,15 @@ install_cockpit_selinux() {
     fi
 }
 
-# Bind-mount storage before the slow dnf. AMI ec2-user keys already work, so
-# MPC can provision during cockpit install; a later bind-mount would hide
-# overlay layers an in-flight podman pull had started writing.
+# Same SSH gate as linux-root-amd64-nvme-init.sh's mkfs /home, without a
+# second disk: AMI keys are in /home/ec2-user, MPC provisions as ec2-user,
+# restore from /root at the end. Restart sshd so an already-authenticated
+# session cannot outlive the wipe.
+rm -rf /home/ec2-user
+systemctl try-restart sshd || true
+
+install_cockpit_selinux
+
 
 # Create required directories
 mkdir -p /home/var-lib-containers /var/lib/containers /home/var-tmp /var/tmp /home/ec2-user/.ssh
@@ -41,8 +47,6 @@ mount --bind /home/var-tmp /var/tmp
 chmod 1777 /home/var-tmp /var/tmp
 chown root:root /home/var-tmp /var/tmp
 restorecon -r /var/lib/containers /var/tmp
-
-install_cockpit_selinux
 
 # Configure ec2-user SSH access
 chown -R ec2-user /home/ec2-user
