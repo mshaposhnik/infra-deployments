@@ -27,8 +27,10 @@ install_cockpit_selinux() {
             2>/dev/null > /dev/kmsg || true
     fi
 }
-install_cockpit_selinux
 
+# Bind-mount storage before the slow dnf. AMI ec2-user keys already work, so
+# MPC can provision during cockpit install; a later bind-mount would hide
+# overlay layers an in-flight podman pull had started writing.
 
 # Create required directories
 mkdir -p /home/var-lib-containers /var/lib/containers /home/var-tmp /var/tmp /home/ec2-user/.ssh
@@ -39,6 +41,8 @@ mount --bind /home/var-tmp /var/tmp
 chmod 1777 /home/var-tmp /var/tmp
 chown root:root /home/var-tmp /var/tmp
 restorecon -r /var/lib/containers /var/tmp
+
+install_cockpit_selinux
 
 # Configure ec2-user SSH access
 chown -R ec2-user /home/ec2-user
