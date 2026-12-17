@@ -124,9 +124,12 @@ dynamicConfigs:
     throughput: "1000"
     sudo-commands: "/usr/bin/podman, /usr/bin/rm /usr/share/containers/mounts.conf"
     disk: "200"
-    # user-data loaded from base/host-config-chart/files/linux-root-arm64-init-cockpit.sh
+    # Match amd64: NVMe instance store for /var/lib/containers and /var/tmp
+    # (m5.4xlarge-equivalent Graviton with local NVMe).
+    instance-type: "m6gd.4xlarge"
+    # user-data loaded from base/host-config-chart/files/linux-root-arm64-nvme-init-cockpit.sh
     # (p02-only variant while RHELCMP-15736 is scoped to this cluster)
-    user-data-file: files/linux-root-arm64-init-cockpit.sh
+    user-data-file: files/linux-root-arm64-nvme-init-cockpit.sh
 
   macos-mac2metal-arm64:
     ami: "ami-000ce2c23b96216d3"

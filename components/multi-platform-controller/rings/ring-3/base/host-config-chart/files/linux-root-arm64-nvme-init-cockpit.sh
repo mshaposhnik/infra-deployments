@@ -1,7 +1,7 @@
 #!/bin/bash -ex
 
-# Variant of linux-root-arm64-init.sh used by stone-prod-p02 only (RHELCMP-15736).
-# Fold back into linux-root-arm64-init.sh and delete this file once the change is
+# Variant of linux-root-arm64-nvme-init.sh used by stone-prod-p02 only (RHELCMP-15736).
+# Fold back into linux-root-arm64-nvme-init.sh and delete this file once the change is
 # promoted to every cluster that offers linux-root/*.
 
 # The stock RHEL Cloud Access AMIs ship no cockpit-ws-selinux, so the host
@@ -29,6 +29,10 @@ install_cockpit_selinux() {
 }
 install_cockpit_selinux
 
+
+# Format and mount NVMe disk
+mkfs -t xfs /dev/nvme1n1
+mount /dev/nvme1n1 /home
 
 # Create required directories
 mkdir -p /home/var-lib-containers /var/lib/containers /home/var-tmp /var/tmp /home/ec2-user/.ssh
